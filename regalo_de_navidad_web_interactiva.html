@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Navidad, mi amor ✨</title>
+    <!-- Tailwind CSS para estilos modernos y responsivos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display (elegante para títulos) e Inter (legible para textos) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons para íconos limpios -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        wine: {
+                            950: '#3D0A17',
+                            900: '#490E1C',
+                            800: '#5B1325',
+                            700: '#721A30',
+                        },
+                        cream: {
+                            50: '#FFF8F0',
+                            100: '#F7EFE4',
+                            200: '#EDE0CF',
+                        },
+                        gold: {
+                            300: '#EBD17C',
+                            400: '#D4AF37',
+                            500: '#C59E28',
+                            600: '#9E7D1D',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fondo suave con degradado cálido bordó */
+        body {
+            background: radial-gradient(circle at top center, #5B1325 0%, #3D0A17 65%, #29060F 100%);
+            color: #FFF8F0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Canvas de nieve sutil en el fondo */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Efecto cristalino suave para tarjetas */
+        .glass-card {
+            background: rgba(253, 251, 247, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 193, 93, 0.22);
+        }
+
+        /* Estilos y animación del sobre/carta */
+        .envelope-wrapper {
+            transition: transform 0.3s ease;
+        }
+        .envelope-wrapper:active {
+            transform: scale(0.98);
+        }
+        .letter-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, padding 0.5s ease;
+        }
+        .letter-content.open {
+            max-height: 1200px;
+            opacity: 1;
+        }
+
+        /* Borde punteado estilo cupón para los vales */
+        .coupon-card {
+            position: relative;
+            background: linear-gradient(145deg, rgba(82, 17, 32, 0.72), rgba(36, 7, 13, 0.9));
+            border: 1px dashed rgba(226, 193, 93, 0.45);
+        }
+        .coupon-card.redeemed {
+            opacity: 0.68;
+            filter: grayscale(0.35);
+            border-style: solid;
+            border-color: rgba(226, 193, 93, 0.2);
+        }
+
+        /* Animación de entrada del modal */
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Brillo dorado sutil */
+        .gold-text-gradient {
+            background: linear-gradient(135deg, #fdfbf7 0%, #f0d88b 45%, #c9a236 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-500/30 selection:text-cream-50">
+
+    <!-- Nieve cayendo en el fondo -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Contenido Principal -->
+    <main class="relative z-10 max-w-md mx-auto px-5 py-10 pb-20 space-y-12">
+
+        <!-- 1. ENCABEZADO DE BIENVENIDA -->
+        <header class="text-center space-y-4 pt-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>25 de Diciembre</span>
+            </div>
+
+            <h1 id="hero-title" class="font-serif text-4xl sm:text-5xl font-bold leading-tight gold-text-gradient">
+                Feliz Navidad, mi amor ✨
+            </h1>
+
+            <p id="hero-subtitle" class="text-cream-200/90 text-sm sm:text-base font-light leading-relaxed px-2">
+                <!-- Se carga desde CONFIG en el JS -->
+            </p>
+        </header>
+
+        <!-- 2. SOBRE / CARTA PRINCIPAL INTERACTIVA -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-center gap-2 text-gold-300/90 text-xs uppercase tracking-widest">
+                <span class="h-px w-8 bg-gold-400/30"></span>
+                <span>Para vos</span>
+                <span class="h-px w-8 bg-gold-400/30"></span>
+            </div>
+
+            <div class="envelope-wrapper glass-card rounded-3xl overflow-hidden shadow-2xl shadow-black/40">
+                <!-- Botón para abrir/cerrar la carta -->
+                <button id="toggle-letter-btn" type="button" class="w-full p-6 flex flex-col items-center justify-center text-center gap-3 cursor-pointer hover:bg-white/5 transition-colors">
+                    <div id="envelope-icon-box" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-wine-950 flex items-center justify-center shadow-lg shadow-gold-600/20 transition-transform duration-300">
+                        <i data-lucide="mail" id="envelope-icon" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h2 id="envelope-title" class="font-serif text-xl text-cream-50">Tocá para abrir tu carta</h2>
+                        <p id="envelope-hint" class="text-xs text-gold-300/80 mt-1">Te escribí algo especial para esta Navidad</p>
+                    </div>
+                </button>
+
+                <!-- Contenido desplegable de la carta -->
+                <div id="letter-content" class="letter-content bg-cream-50 text-wine-950">
+                    <div class="p-6 sm:p-7 space-y-4 border-t border-gold-400/30">
+                        <div class="flex items-center justify-between text-wine-700/70 text-xs uppercase tracking-widest font-medium">
+                            <span>Carta de Navidad</span>
+                            <i data-lucide="heart" class="w-4 h-4 fill-wine-700 text-wine-700"></i>
+                        </div>
+
+                        <div id="letter-body" class="space-y-3.5 text-sm sm:text-[15px] leading-relaxed text-wine-900/95 font-normal">
+                            <!-- Se carga desde CONFIG en el JS -->
+                        </div>
+
+                        <div class="pt-4 border-t border-wine-900/10 flex items-end justify-between">
+                            <div>
+                                <p class="text-xs text-wine-700/70">Con todo mi amor,</p>
+                                <p id="letter-signature" class="font-serif text-xl font-semibold text-wine-900 mt-0.5"></p>
+                            </div>
+                            <span class="text-2xl">🎄</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SECCIÓN "ABRÍ CUANDO..." -->
+        <section class="space-y-5">
+            <div class="text-center space-y-1.5">
+                <h2 class="font-serif text-2xl sm:text-3xl text-cream-50">Abrí cuando...</h2>
+                <p class="text-xs sm:text-sm text-cream-200/75 font-light">Guardate este link para leerlos cuando lo necesites</p>
+            </div>
+
+            <div id="open-when-grid" class="grid grid-cols-1 gap-3">
+                <!-- Los botones se generan dinámicamente desde CONFIG -->
+            </div>
+        </section>
+
+        <!-- 4. SECCIÓN "VALES CANJEABLES" -->
+        <section class="space-y-5">
+            <div class="text-center space-y-1.5">
+                <h2 class="font-serif text-2xl sm:text-3xl text-cream-50">Vales canjeables</h2>
+                <p class="text-xs sm:text-sm text-cream-200/75 font-light">Tocá en "Canjear por WhatsApp" cuando quieras usar alguno</p>
+            </div>
+
+            <div id="coupons-list" class="space-y-4">
+                <!-- Los cupones se generan dinámicamente desde CONFIG -->
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center pt-6 border-t border-gold-400/15 space-y-2">
+            <p class="font-serif italic text-gold-300/90 text-sm">Hecho con amor especialmente para vos</p>
+            <p class="text-[11px] text-cream-200/45 tracking-wider uppercase">Navidad 2026</p>
+        </footer>
+
+    </main>
+
+    <!-- MODAL PARA LOS MENSAJES "ABRÍ CUANDO..." -->
+    <div id="message-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 bg-black/75 backdrop-blur-sm">
+        <div class="modal-animate w-full max-w-sm rounded-3xl bg-cream-50 text-wine-950 p-6 sm:p-7 shadow-2xl border-2 border-gold-400/60 relative">
+            <button id="close-modal-btn" type="button" aria-label="Cerrar" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-wine-900/5 hover:bg-wine-900/10 flex items-center justify-center text-wine-900 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="space-y-4">
+                <div id="modal-emoji" class="text-4xl">💌</div>
+                <h3 id="modal-title" class="font-serif text-2xl font-bold text-wine-900 pr-6 leading-snug"></h3>
+                <p id="modal-text" class="text-sm sm:text-[15px] leading-relaxed text-wine-900/90 whitespace-pre-line"></p>
+                <button id="modal-ok-btn" type="button" class="w-full mt-2 py-3 rounded-xl bg-wine-900 hover:bg-wine-800 text-cream-50 text-sm font-medium transition-colors">
+                    Guardar en el corazón ❤️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+         * ⚙️ ZONA DE PERSONALIZACIÓN (EDITÁ SOLO ACÁ)
+         * ===================================================================== */
+        const CONFIG = {
+            // Tu número de WhatsApp sin +, espacios ni guiones
+            whatsapp: "5491141703520",
+
+            // El nombre o apodo de ella
+            girlfriendName: "Mi amor",
+
+            // Tu nombre (firma de la carta)
+            senderName: "Santi",
+
+            // Título de la carta y subtítulo de bienvenida
+            letterTitle: "Feliz Navidad, mi amor ✨",
+            subtitulo: "Como no quería dejarte solo un mensaje más a las 00:00, te armé este rinconcito virtual para que lo tengas siempre a mano.",
+
+            // Párrafos de la carta principal (podés agregar o sacar líneas)
+            letterBody: [
+                "Hola, amor:",
+                "Feliz Navidad. Gracias por hacer que cada día sea mucho más lindo, más liviano y más divertido simplemente estando ahí.",
+                "Me encanta todo lo que compartimos este año: las charlas eternas, las risas por cualquier pavada, los planes tranquilos y hasta las veces que nos cuesta elegir qué ver o qué jugar.",
+                "Ojalá este nuevo año nos siga encontrando juntos, sumando recuerdos y cuidándonos como siempre. Te amo muchísimo."
+            ],
+
+            // Botones interactivos "Abrí cuando..."
+            openWhen: [
+                {
+                    id: "extranes",
+                    emoji: "🌙",
+                    titulo: "Abrí cuando me extrañes",
+                    mensaje: "Acordate de que en este mismo momento seguramente yo también estoy pensando en vos. Mandame un audio o una foto de lo que estás haciendo, que en cuanto pueda te respondo (y nos organizamos para vernos)."
+                },
+                {
+                    id: "dia-largo",
+                    emoji: "☕",
+                    titulo: "Abrí cuando tengas un día largo",
+                    mensaje: "Respirá hondo. No tenés que poder con todo hoy. Si querés descargar, contame todo; y si no tenés ganas de hablar, podemos simplemente poner algo de fondo y no hacer nada. Te mando un abrazo enorme."
+                },
+                {
+                    id: "reirte",
+                    emoji: "😂",
+                    titulo: "Abrí cuando quieras reírte",
+                    mensaje: "Recordá nuestras anécdotas más absurdas y esa risa tuya que me encanta. Prometo que la próxima vez que te vea te voy a hacer reír hasta que te duela la panza (aunque sea con chistes malísimos)."
+                },
+                {
+                    id: "abrazo",
+                    emoji: "🫂",
+                    titulo: "Abrí cuando necesites un abrazo",
+                    mensaje: "Cerrá los ojos un segundo e imaginate que te estoy abrazando bien fuerte. Te amo en tus días buenos, en tus días cansados y en todo momento. Sos mi persona favorita."
+                }
+            ],
+
+            // Vales canjeables por WhatsApp
+            vouchers: [
+                {
+                    id: "merienda",
+                    emoji: "🧉",
+                    titulo: "Merienda casera hecha por mí con tereré o mates",
+                    descripcion: "Con unos buenos mates o tereré, algo rico hecho en casa y sin que tengas que mover un dedo."
+                },
+                {
+                    id: "juegos",
+                    emoji: "🎮",
+                    titulo: "Noche de juegos coop (Ultimate Chicken Horse, Overcooked, etc.)",
+                    descripcion: "Vos elegís el juego, las reglas y hasta qué comemos. Yo pongo la mejor onda (aunque pierda)."
+                },
+                {
+                    id: "maraton",
+                    emoji: "🎬",
+                    titulo: "Maratón de la serie o peli que elijas vos",
+                    descripcion: "Vale por elegir lo que sea sin discusiones, con manta y comida rica incluida."
+                },
+                {
+                    id: "masajes",
+                    emoji: "💆‍♀️",
+                    titulo: "Un abrazo eterno + masajes",
+                    descripcion: "Para canjear después de un día largo o simplemente cuando tengas ganas de relajarte."
+                }
+            ]
+        };
+
+        /* =====================================================================
+         * LÓGICA DE LA PÁGINA (No hace falta tocar nada de acá para abajo)
+         * ===================================================================== */
+        const STORAGE_KEY = "navidad_vales_canjeados_v1";
+
+        // Cargar estado de vales canjeados desde localStorage
+        function getRedeemedCoupons() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveRedeemedCoupon(id, isRedeemed) {
+            try {
+                const state = getRedeemedCoupons();
+                state[id] = isRedeemed;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn("No se pudo guardar en localStorage", e);
+            }
+        }
+
+        // Inicializar textos principales
+        function initContent() {
+            document.getElementById("hero-title").textContent = CONFIG.letterTitle;
+            document.getElementById("hero-subtitle").textContent = CONFIG.subtitulo;
+            document.getElementById("letter-signature").textContent = CONFIG.senderName;
+
+            // Renderizar párrafos de la carta
+            const letterBody = document.getElementById("letter-body");
+            letterBody.innerHTML = CONFIG.letterBody
+                .map(p => `<p>${p}</p>`)
+                .join("");
+
+            // Renderizar botones "Abrí cuando..."
+            const openWhenGrid = document.getElementById("open-when-grid");
+            openWhenGrid.innerHTML = CONFIG.openWhen.map(item => `
+                <button
+                    type="button"
+                    data-id="${item.id}"
+                    class="open-when-btn glass-card w-full p-4 rounded-2xl flex items-center gap-4 text-left hover:bg-white/10 active:scale-[0.98] transition-all cursor-pointer"
+                >
+                    <div class="w-12 h-12 rounded-xl bg-gold-500/15 border border-gold-400/25 flex items-center justify-center text-2xl shrink-0">
+                        ${item.emoji}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="block text-sm sm:text-base font-medium text-cream-50">${item.titulo}</span>
+                        <span class="block text-xs text-gold-300/75 mt-0.5">Tocá para leer</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gold-300/70 shrink-0"></i>
+                </button>
+            `).join("");
+
+            // Event listeners para los botones "Abrí cuando..."
+            document.querySelectorAll(".open-when-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const item = CONFIG.openWhen.find(x => x.id === btn.dataset.id);
+                    if (item) openModal(item);
+                });
+            });
+
+            renderCoupons();
+            lucide.createIcons();
+        }
+
+        // Renderizar vales canjeables
+        function renderCoupons() {
+            const couponsList = document.getElementById("coupons-list");
+            const redeemed = getRedeemedCoupons();
+
+            couponsList.innerHTML = CONFIG.vouchers.map(vale => {
+                const isUsed = !!redeemed[vale.id];
+                const waText = encodeURIComponent(`¡Hola amor! Quiero canjear este vale navideño: "${vale.titulo}" ${vale.emoji}❤️`);
+                const waUrl = `https://wa.me/${CONFIG.whatsapp}?text=${waText}`;
+
+                return `
+                    <div class="coupon-card rounded-2xl p-5 shadow-xl ${isUsed ? 'redeemed' : ''}">
+                        <div class="flex items-start gap-3.5">
+                            <div class="text-3xl leading-none pt-0.5">${vale.emoji}</div>
+                            <div class="flex-1 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h3 class="font-serif text-lg text-cream-50 leading-snug">${vale.titulo}</h3>
+                                    ${isUsed ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-gold-400/20 text-gold-300 border border-gold-400/30 shrink-0">Canjeado</span>` : ''}
+                                </div>
+                                <p class="text-xs sm:text-sm text-cream-200/80 font-light leading-relaxed">${vale.descripcion}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3.5 border-t border-gold-400/20 flex flex-wrap items-center gap-2.5">
+                            <a
+                                href="${waUrl}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-vale-id="${vale.id}"
+                                class="wa-redeem-btn flex-1 min-w-[170px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-wine-950 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98]"
+                            >
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                <span>Canjear este vale</span>
+                            </a>
+
+                            <button
+                                type="button"
+                                data-toggle-id="${vale.id}"
+                                class="toggle-redeem-btn py-2.5 px-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-gold-400/25 text-cream-100 text-xs font-medium transition-colors"
+                            >
+                                ${isUsed ? 'Desmarcar' : 'Marcar usado'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Al hacer clic en "Canjear por WhatsApp", también lo marcamos como canjeado
+            document.querySelectorAll(".wa-redeem-btn").forEach(link => {
+                link.addEventListener("click", () => {
+                    saveRedeemedCoupon(link.dataset.valeId, true);
+                    setTimeout(renderCoupons, 300);
+                });
+            });
+
+            // Botón manual para marcar o desmarcar como canjeado
+            document.querySelectorAll(".toggle-redeem-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const id = btn.dataset.toggleId;
+                    const current = !!getRedeemedCoupons()[id];
+                    saveRedeemedCoupon(id, !current);
+                    renderCoupons();
+                });
+            });
+
+            lucide.createIcons();
+        }
+
+        // Sobre / carta interactiva
+        const toggleLetterBtn = document.getElementById("toggle-letter-btn");
+        const letterContent = document.getElementById("letter-content");
+        const envelopeTitle = document.getElementById("envelope-title");
+        const envelopeHint = document.getElementById("envelope-hint");
+        const envelopeIconBox = document.getElementById("envelope-icon-box");
+        let isLetterOpen = false;
+
+        toggleLetterBtn.addEventListener("click", () => {
+            isLetterOpen = !isLetterOpen;
+            letterContent.classList.toggle("open", isLetterOpen);
+            envelopeTitle.textContent = isLetterOpen ? "Cerrar carta" : "Tocá para abrir tu carta";
+            envelopeHint.textContent = isLetterOpen ? "Gracias por leerla ✨" : "Te escribí algo especial para esta Navidad";
+            envelopeIconBox.innerHTML = isLetterOpen
+                ? '<i data-lucide="mail-open" class="w-7 h-7"></i>'
+                : '<i data-lucide="mail" class="w-7 h-7"></i>';
+            lucide.createIcons();
+        });
+
+        // Modal "Abrí cuando..."
+        const modal = document.getElementById("message-modal");
+        function openModal(item) {
+            document.getElementById("modal-emoji").textContent = item.emoji;
+            document.getElementById("modal-title").textContent = item.titulo;
+            document.getElementById("modal-text").textContent = item.mensaje;
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+        function closeModal() {
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+        document.getElementById("close-modal-btn").addEventListener("click", closeModal);
+        document.getElementById("modal-ok-btn").addEventListener("click", closeModal);
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // Animación sutil de copos de nieve en Canvas
+        function initSnow() {
+            const canvas = document.getElementById("snow-canvas");
+            const ctx = canvas.getContext("2d");
+            let width, height, flakes = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener("resize", resize);
+
+            const count = Math.min(45, Math.floor(window.innerWidth / 10));
+            for (let i = 0; i < count; i++) {
+                flakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 2.2 + 0.8,
+                    speed: Math.random() * 0.65 + 0.25,
+                    drift: Math.random() * 0.4 - 0.2,
+                    opacity: Math.random() * 0.45 + 0.2
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                for (let f of flakes) {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(253, 251, 247, ${f.opacity})`;
+                    ctx.fill();
+
+                    f.y += f.speed;
+                    f.x += f.drift;
+                    if (f.y > height) {
+                        f.y = -5;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width) f.x = 0;
+                    if (f.x < 0) f.x = width;
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Arrancar todo al cargar la ventana
+        window.onload = function () {
+            initContent();
+            initSnow();
+        };
+    </script>
+</body>
+</html>
